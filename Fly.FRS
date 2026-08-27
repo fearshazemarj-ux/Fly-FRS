@@ -1,0 +1,67 @@
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
+local Window = Library.CreateLib("Daxh hub", "NeonGreen")
+
+-- Variables
+local Flying = false
+local Speed = 50
+local Player = game.Players.LocalPlayer
+local Character = Player.Character or Player.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
+local Root = Character:WaitForChild("HumanoidRootPart")
+
+-- Fly Logic (Mobile Compatible)
+local BodyVelocity, BodyGyro
+
+function StartFly()
+    BodyVelocity = Instance.new("BodyVelocity")
+    BodyGyro = Instance.new("BodyGyro")
+    
+    BodyVelocity.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+    BodyGyro.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+    
+    BodyVelocity.Parent = Root
+    BodyGyro.Parent = Root
+    
+    task.spawn(function()
+        while Flying do
+            task.wait()
+            local Camera = workspace.CurrentCamera
+            
+            if Humanoid.MoveDirection.Magnitude > 0 then
+                BodyVelocity.Velocity = Camera.CFrame.LookVector * Speed
+            else
+                BodyVelocity.Velocity = Vector3.new(0, 0, 0)
+            end
+            
+            BodyGyro.CFrame = Camera.CFrame
+        end
+        
+        if BodyVelocity then BodyVelocity:Destroy() end
+        if BodyGyro then BodyGyro:Destroy() end
+    end)
+end
+
+-- UI Layout
+local MainTab = Window:NewTab("Flight Control")
+local MainSection = MainTab:NewSection("Main Fly Options")
+
+MainSection:NewButton("✨ تفعيل الطيران ✨", "Enables flight mode", function()
+    if not Flying then
+        Flying = true
+        StartFly()
+    end
+end)
+
+MainSection:NewButton("🛑 إيقاف الطيران 🛑", "Disables flight mode", function()
+    Flying = false
+end)
+
+MainSection:NewSlider("سرعة الطيران", "Adjust fly speed", 250, 50, function(s)
+    Speed = s
+end)
+
+game:GetService("StarterGui"):SetCore("SendNotification", {
+    Title = "Daxh hub",
+    Text = "تم تحميل السكربت بنجاح!",
+    Duration = 5
+})
